@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Xarajat Kuzatuvchisi</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
+        body { background: #f8f9fa; min-height: 100vh; display: flex; justify-content: center; align-items: flex-start; padding: 30px 20px; }
+        .container { background: white; border-radius: 16px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); width: 100%; max-width: 450px; padding: 25px; }
+        h2 { text-align: center; color: #2c3e50; margin-bottom: 20px; }
+        .total { background: #2c3e50; color: white; padding: 20px; border-radius: 12px; text-align: center; margin-bottom: 20px; }
+        .total span { display: block; font-size: 14px; opacity: 0.8; }
+        .total strong { font-size: 32px; }
+        .form { display: flex; flex-direction: column; gap: 12px; margin-bottom: 20px; }
+        input, select { padding: 12px; border: 2px solid #e0e0e0; border-radius: 8px; font-size: 15px; outline: none; }
+        input:focus, select:focus { border-color: #4361ee; }
+        button { padding: 12px; background: #4361ee; color: white; border: none; border-radius: 8px; font-size: 16px; cursor: pointer; }
+        button:hover { background: #3a56d4; }
+        .list { max-height: 300px; overflow-y: auto; }
+        .item { display: flex; justify-content: space-between; align-items: center; padding: 12px; border-bottom: 1px solid #eee; animation: fadeIn 0.3s; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+        .item-info div:first-child { font-weight: bold; color: #333; }
+        .item-info div:last-child { font-size: 13px; color: #888; }
+        .item-amount { color: #e63946; font-weight: bold; }
+        .delete-btn { background: none; border: none; color: #aaa; cursor: pointer; font-size: 18px; padding: 5px; }
+        .delete-btn:hover { color: #e63946; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>💰 Xarajat Kuzatuvchisi</h2>
+        <div class="total"><span>Jami sarflangan</span><strong id="total">0 so'm</strong></div>
+        <div class="form">
+            <input type="text" id="name" placeholder="Masalan: Ovqat, Transport...">
+            <input type="number" id="amount" placeholder="Summa (so'm)">
+            <select id="category">
+                <option value="🍔 Ovqat">🍔 Ovqat</option>
+                <option value="🚌 Transport">🚌 Transport</option>
+                <option value="👕 Kiyim">👕 Kiyim</option>
+                <option value="📚 Ta'lim">📚 Ta'lim</option>
+                <option value="🎉 Boshqa">🎉 Boshqa</option>
+            </select>
+            <button onclick="addExpense()">➕ Qo'shish</button>
+        </div>
+        <div class="list" id="list"></div>
+    </div>
+
+    <script>
+        let expenses = JSON.parse(localStorage.getItem('expenses')) || [];
+
+        function render() {
+            document.getElementById('list').innerHTML = expenses.map((e, i) => `
+                <div class="item">
+                    <div class="item-info">
+                        <div>${e.name}</div>
+                        <div>${e.category} • ${e.date}</div>
+                    </div>
+                    <div class="item-amount">-${Number(e.amount).toLocaleString()} so'm</div>
+                    <button class="delete-btn" onclick="deleteExpense(${i})">✕</button>
+                </div>
+            `).join('');
+            
+            const total = expenses.reduce((sum, e) => sum + Number(e.amount), 0);
+            document.getElementById('total').textContent = total.toLocaleString() + " so'm";
+        }
+
+        function addExpense() {
+            const name = document.getElementById('name').value.trim();
+            const amount = document.getElementById('amount').value.trim();
+            const category = document.getElementById('category').value;
+            
+            if (!name || !amount) return alert("Iltimos, barcha maydonlarni to'ldiring!");
+            
+            expenses.push({ name, amount, category, date: new Date().toLocaleDateString() });
+            save(); render();
+            document.getElementById('name').value = '';
+            document.getElementById('amount').value = '';
+        }
+
+        function deleteExpense(i) { expenses.splice(i, 1); save(); render(); }
+        function save() { localStorage.setItem('expenses', JSON.stringify(expenses)); }
+        render();
+    </script>
+</body>
+</html>
